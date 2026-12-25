@@ -13,6 +13,7 @@ StudyBuddy topic: AI agents - an agent that helps me learn how AI agents work.
 | 2 | Dec 22, 2026 | First LLM call + StudyBuddy skeleton | Done | [day02.md](day02.md) |
 | 3 | Dec 23-24, 2026 | StudyBuddy prompt templates wired to LLM | Done | [day03.md](day03.md) |
 | 4 | Dec 24, 2026 | StudyBuddy tool-using agent (calculator + study plan) | Done | [studybuddy/agent.py](studybuddy/agent.py) |
+| 5 | Dec 25, 2026 | StudyBuddy persistent memory (topics, quiz scores, review-next) | Done | [studybuddy/memory.py](studybuddy/memory.py) |
 
 ## How this repo is organized
 
@@ -22,6 +23,17 @@ StudyBuddy topic: AI agents - an agent that helps me learn how AI agents work.
 - `studybuddy/tutor.py` is the small CLI entry point that wires those templates to the LLM. One template in, one completion out.
 - `studybuddy/llm.py` holds the shared `get_llm()` client (Day 2/3).
 - `studybuddy/agent.py` is the Day 4 tool-using agent: JSON tool-call loop over a safe `calculator` and `study_plan`, with `--demo` / `--self-test` for offline verification.
+- `studybuddy/memory.py` is the Day 5 persistent memory: JSON-backed topic records with session/quiz logging, accuracy, and weakest-first review suggestions, with `--self-test` / `--demo` for offline verification.
+
+## Day 5: persistent memory
+
+Day 5 stops StudyBuddy starting from zero every run. `studybuddy/memory.py` keeps a small JSON memory of topics studied, quiz attempts and scores, and last-studied time, then suggests what to review next, weakest quiz accuracy first. It has no external dependencies, and `--self-test` / `--demo` verify save/load, accuracy and review ordering offline. Code: [studybuddy/memory.py](studybuddy/memory.py).
+
+```bash
+python -m studybuddy.memory --self-test
+python -m studybuddy.memory --demo
+python -m studybuddy.memory --show
+```
 
 ## Day 4: first tool-using agent
 
@@ -46,11 +58,3 @@ python -m studybuddy.tutor flashcards --topic "tool use" --count 5
 ## Day 2: first LLM call
 
 Day 2 wired up the first LLM call: `day02_first_llm_call.py` calls Groq `llama-3.3-70b-versatile` through LangChain and runs the StudyBuddy first-draft prompt - explain a topic, then emit quiz questions. Notes: [day02.md](day02.md).
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env   # then paste your GROQ_API_KEY into .env
-python day02_first_llm_call.py
-```
