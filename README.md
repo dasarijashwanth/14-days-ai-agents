@@ -15,6 +15,7 @@ StudyBuddy topic: AI agents - an agent that helps me learn how AI agents work.
 | 4 | Dec 24, 2026 | StudyBuddy tool-using agent (calculator + study plan) | Done | [studybuddy/agent.py](studybuddy/agent.py) |
 | 5 | Dec 25, 2026 | StudyBuddy persistent memory (topics, quiz scores, review-next) | Done | [studybuddy/memory.py](studybuddy/memory.py) |
 | 6 | Dec 26, 2026 | StudyBuddy notes retrieval / RAG-lite (TF-IDF search + citations) | Done | [studybuddy/notes.py](studybuddy/notes.py) |
+| 7 | Dec 27, 2026 | StudyBuddy integrated study session (memory + notes) | Done | [studybuddy/session.py](studybuddy/session.py) |
 
 ## How this repo is organized
 
@@ -26,6 +27,17 @@ StudyBuddy topic: AI agents - an agent that helps me learn how AI agents work.
 - `studybuddy/agent.py` is the Day 4 tool-using agent: JSON tool-call loop over a safe `calculator` and `study_plan`, with `--demo` / `--self-test` for offline verification.
 - `studybuddy/memory.py` is the Day 5 persistent memory: JSON-backed topic records with session/quiz logging, accuracy, and weakest-first review suggestions, with `--self-test` / `--demo` for offline verification.
 - `studybuddy/notes.py` is the Day 6 notes retrieval (RAG-lite): chunking plus TF-IDF search over `.md` / `.txt` notes with numbered citations and a grounded-answer prompt, with `--demo` / `--self-test` for offline verification.
+- `studybuddy/session.py` is the Day 7 integrated study session: weakest-topic selection from memory plus grounded note retrieval, with `--demo` / `--self-test` for offline verification.
+
+## Day 7: integrated study session
+
+Day 7 wires the pieces together. `studybuddy/session.py` asks memory which topic is weakest (`review_next()`), retrieves the most relevant chunks from my notes for that topic, and builds a grounded quiz prompt that cites those chunks and tells the model not to invent facts beyond them. Planning is offline and deterministic, so the session can be inspected before any LLM call.
+
+```bash
+python -m studybuddy.session --self-test
+python -m studybuddy.session --demo
+python -m studybuddy.session --demo --json
+```
 
 ## Day 6: notes retrieval (RAG-lite)
 
