@@ -14,6 +14,7 @@ StudyBuddy topic: AI agents - an agent that helps me learn how AI agents work.
 | 3 | Dec 23-24, 2026 | StudyBuddy prompt templates wired to LLM | Done | [day03.md](day03.md) |
 | 4 | Dec 24, 2026 | StudyBuddy tool-using agent (calculator + study plan) | Done | [studybuddy/agent.py](studybuddy/agent.py) |
 | 5 | Dec 25, 2026 | StudyBuddy persistent memory (topics, quiz scores, review-next) | Done | [studybuddy/memory.py](studybuddy/memory.py) |
+| 6 | Dec 26, 2026 | StudyBuddy notes retrieval / RAG-lite (TF-IDF search + citations) | Done | [studybuddy/notes.py](studybuddy/notes.py) |
 
 ## How this repo is organized
 
@@ -24,6 +25,18 @@ StudyBuddy topic: AI agents - an agent that helps me learn how AI agents work.
 - `studybuddy/llm.py` holds the shared `get_llm()` client (Day 2/3).
 - `studybuddy/agent.py` is the Day 4 tool-using agent: JSON tool-call loop over a safe `calculator` and `study_plan`, with `--demo` / `--self-test` for offline verification.
 - `studybuddy/memory.py` is the Day 5 persistent memory: JSON-backed topic records with session/quiz logging, accuracy, and weakest-first review suggestions, with `--self-test` / `--demo` for offline verification.
+- `studybuddy/notes.py` is the Day 6 notes retrieval (RAG-lite): chunking plus TF-IDF search over `.md` / `.txt` notes with numbered citations and a grounded-answer prompt, with `--demo` / `--self-test` for offline verification.
+
+## Day 6: notes retrieval (RAG-lite)
+
+Day 6 lets StudyBuddy answer from my own notes instead of the model's memory alone. `studybuddy/notes.py` loads `.md` / `.txt` files (folders recursively), splits them into overlapping chunks, and ranks chunks against a question with TF-IDF + cosine similarity - standard library only, no embeddings service and no API key needed to search. Results come back as numbered excerpts like `[1] (biology.md#0) ...`, and `--ask` sends those excerpts to the Day 2 `get_llm()` client with instructions to answer only from them, cite each claim, and say so plainly when the notes do not cover the question. Code: [studybuddy/notes.py](studybuddy/notes.py).
+
+```bash
+python -m studybuddy.notes --self-test
+python -m studybuddy.notes --demo
+python -m studybuddy.notes notes/ --query "what is photosynthesis?"
+python -m studybuddy.notes notes/ --query "what is photosynthesis?" --ask
+```
 
 ## Day 5: persistent memory
 
@@ -52,9 +65,4 @@ Day 3 wires the StudyBuddy prompt templates in `studybuddy/prompts.py` to the Da
 ```bash
 python -m studybuddy.tutor explain --topic "chain of thought"
 python -m studybuddy.tutor quiz --topic "ReAct" --count 5
-python -m studybuddy.tutor flashcards --topic "tool use" --count 5
 ```
-
-## Day 2: first LLM call
-
-Day 2 wired up the first LLM call: `day02_first_llm_call.py` calls Groq `llama-3.3-70b-versatile` through LangChain and runs the StudyBuddy first-draft prompt - explain a topic, then emit quiz questions. Notes: [day02.md](day02.md).
