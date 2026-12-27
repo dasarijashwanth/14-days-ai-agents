@@ -95,4 +95,3 @@ Day 3 wires the StudyBuddy prompt templates in `studybuddy/prompts.py` to the Da
 python -m studybuddy.tutor explain --topic "chain of thought"
 python -m studybuddy.tutor quiz --topic "ReAct" --count 5
 ```
-| 8 | Dec 28, 2026 | StudyBuddy quiz grading + feedback loop (score -> memory) | 
