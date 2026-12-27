@@ -16,6 +16,8 @@ StudyBuddy topic: AI agents - an agent that helps me learn how AI agents work.
 | 5 | Dec 25, 2026 | StudyBuddy persistent memory (topics, quiz scores, review-next) | Done | [studybuddy/memory.py](studybuddy/memory.py) |
 | 6 | Dec 26, 2026 | StudyBuddy notes retrieval / RAG-lite (TF-IDF search + citations) | Done | [studybuddy/notes.py](studybuddy/notes.py) |
 | 7 | Dec 27, 2026 | StudyBuddy integrated study session (memory + notes) | Done | [studybuddy/session.py](studybuddy/session.py) |
+| 8 | Dec 28, 2026 | StudyBuddy quiz grading + feedback loop (score -> memory) | Done | [studybuddy/quiz.py](studybuddy/quiz.py) |
+
 
 ## Getting started
 
@@ -32,6 +34,17 @@ The `--self-test` and `--demo` commands below run offline and need no API key. F
 - `studybuddy/memory.py` is the Day 5 persistent memory: JSON-backed topic records with session/quiz logging, accuracy, and weakest-first review suggestions, with `--self-test` / `--demo` for offline verification.
 - `studybuddy/notes.py` is the Day 6 notes retrieval (RAG-lite): chunking plus TF-IDF search over `.md` / `.txt` notes with numbered citations and a grounded-answer prompt, with `--demo` / `--self-test` for offline verification.
 - `studybuddy/session.py` is the Day 7 integrated study session: weakest-topic selection from memory plus grounded note retrieval, with `--demo` / `--self-test` for offline verification.
+- `studybuddy/quiz.py` is the Day 8 quiz grading + feedback loop: deterministic offline grading with explanations and sources for misses, a score-based next step, and logging the result back into memory so weakest-first review updates.
+
+## Day 8: quiz grading + feedback loop
+
+Day 8 closes the loop Day 7 opens. `studybuddy/quiz.py` grades structured multiple-choice answers deterministically and offline - a letter, a 1-based number, a 0-based index, or the exact choice text - then explains every miss with its note source, recommends a next step from the score (review below 60%, practice below 85%, move on above that), and logs the result back into Day 5 memory via `record_result()`, so weakest-first `review_next()` reflects the latest attempt. Code: [studybuddy/quiz.py](studybuddy/quiz.py).
+
+```bash
+python -m studybuddy.quiz --self-test
+python -m studybuddy.quiz --demo
+python -m studybuddy.quiz --demo --json
+```
 
 ## Day 7: integrated study session
 
@@ -82,3 +95,4 @@ Day 3 wires the StudyBuddy prompt templates in `studybuddy/prompts.py` to the Da
 python -m studybuddy.tutor explain --topic "chain of thought"
 python -m studybuddy.tutor quiz --topic "ReAct" --count 5
 ```
+| 8 | Dec 28, 2026 | StudyBuddy quiz grading + feedback loop (score -> memory) | 
