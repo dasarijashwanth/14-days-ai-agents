@@ -17,6 +17,10 @@ StudyBuddy topic: AI agents - an agent that helps me learn how AI agents work.
 | 6 | Dec 26, 2026 | StudyBuddy notes retrieval / RAG-lite (TF-IDF search + citations) | Done | [studybuddy/notes.py](studybuddy/notes.py) |
 | 7 | Dec 27, 2026 | StudyBuddy integrated study session (memory + notes) | Done | [studybuddy/session.py](studybuddy/session.py) |
 
+## Getting started
+
+The `--self-test` and `--demo` commands below run offline and need no API key. For commands that make real LLM calls, install the dependencies with `pip install -r requirements.txt`, copy `.env.example` to `.env`, and set `GROQ_API_KEY` in `.env` (never commit your real key). Run each day's command from the repo root.
+
 ## How this repo is organized
 
 - `day01.md` / `day02.md` / `day03.md` are per-day notes: idea, build, run instructions, next steps.
