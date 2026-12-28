@@ -16,7 +16,8 @@ StudyBuddy topic: AI agents - an agent that helps me learn how AI agents work.
 | 5 | Dec 25, 2026 | StudyBuddy persistent memory (topics, quiz scores, review-next) | Done | [studybuddy/memory.py](studybuddy/memory.py) |
 | 6 | Dec 26, 2026 | StudyBuddy notes retrieval / RAG-lite (TF-IDF search + citations) | Done | [studybuddy/notes.py](studybuddy/notes.py) |
 | 7 | Dec 27, 2026 | StudyBuddy integrated study session (memory + notes) | Done | [studybuddy/session.py](studybuddy/session.py) |
-| 8 | Dec 28, 2026 | StudyBuddy quiz grading + feedback loop (score -> memory) | Done | [studybuddy/quiz.py](studybuddy/quiz.py) |
+| 8 | Dec 28, 2026 | StudyBuddy quiz grading + feedback loop (score -> memory) | Done | [studybuddy/quiz.py](studybuddy/quiz.py) 
+ | 9 | Dec 29, 2026 | StudyBuddy spaced-repetition review schedule (accuracy -> due date) | Done | [studybuddy/schedule.py](studybuddy/schedule.py) |
 
 
 ## Getting started
@@ -35,6 +36,17 @@ The `--self-test` and `--demo` commands below run offline and need no API key. F
 - `studybuddy/notes.py` is the Day 6 notes retrieval (RAG-lite): chunking plus TF-IDF search over `.md` / `.txt` notes with numbered citations and a grounded-answer prompt, with `--demo` / `--self-test` for offline verification.
 - `studybuddy/session.py` is the Day 7 integrated study session: weakest-topic selection from memory plus grounded note retrieval, with `--demo` / `--self-test` for offline verification.
 - `studybuddy/quiz.py` is the Day 8 quiz grading + feedback loop: deterministic offline grading with explanations and sources for misses, a score-based next step, and logging the result back into memory so weakest-first review updates.
+- `studybuddy/schedule.py` is the Day 9 spaced-repetition review schedule: accuracy-based 1/3/7/14-day intervals over Day 5 memory, ordered by due date with overdue topics first.
+
+## Day 9: spaced-repetition review schedule
+
+Day 9 answers when each topic should come back. `studybuddy/schedule.py` is a pure, offline view over Day 5 memory: accuracy sets the interval (untested or below 60% in 1 day, below 85% in 3 days, below 95% in 7 days, otherwise 14 days), the due date is `last_studied` plus that interval, and the schedule sorts by due date with weakest accuracy first so overdue topics surface before comfortable ones. No LLM call and no new state, so it can be rebuilt at any time. Code: [studybuddy/schedule.py](studybuddy/schedule.py).
+
+```bash
+python -m studybuddy.schedule --self-test
+python -m studybuddy.schedule --demo
+python -m studybuddy.schedule --demo --due-only --json
+```
 
 ## Day 8: quiz grading + feedback loop
 
