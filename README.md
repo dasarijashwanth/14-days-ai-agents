@@ -16,9 +16,9 @@ StudyBuddy topic: AI agents - an agent that helps me learn how AI agents work.
 | 5 | Dec 25, 2026 | StudyBuddy persistent memory (topics, quiz scores, review-next) | Done | [studybuddy/memory.py](studybuddy/memory.py) |
 | 6 | Dec 26, 2026 | StudyBuddy notes retrieval / RAG-lite (TF-IDF search + citations) | Done | [studybuddy/notes.py](studybuddy/notes.py) |
 | 7 | Dec 27, 2026 | StudyBuddy integrated study session (memory + notes) | Done | [studybuddy/session.py](studybuddy/session.py) |
-| 8 | Dec 28, 2026 | StudyBuddy quiz grading + feedback loop (score -> memory) | Done | [studybuddy/quiz.py](studybuddy/quiz.py) 
- | 9 | Dec 29, 2026 | StudyBuddy spaced-repetition review schedule (accuracy -> due date) | Done | [studybuddy/schedule.py](studybuddy/schedule.py) |
-
+| 8 | Dec 28, 2026 | StudyBuddy quiz grading + feedback loop (score -> memory) | Done | [studybuddy/quiz.py](studybuddy/quiz.py) |
+| 9 | Dec 29, 2026 | StudyBuddy spaced-repetition review schedule (accuracy -> due date) | Done | [studybuddy/schedule.py](studybuddy/schedule.py) |
+| 10 | Dec 30, 2026 | StudyBuddy timed study plan (due reviews -> focus blocks) | Done | [studybuddy/plan.py](studybuddy/plan.py) |
 
 ## Getting started
 
@@ -37,6 +37,17 @@ The `--self-test` and `--demo` commands below run offline and need no API key. F
 - `studybuddy/session.py` is the Day 7 integrated study session: weakest-topic selection from memory plus grounded note retrieval, with `--demo` / `--self-test` for offline verification.
 - `studybuddy/quiz.py` is the Day 8 quiz grading + feedback loop: deterministic offline grading with explanations and sources for misses, a score-based next step, and logging the result back into memory so weakest-first review updates.
 - `studybuddy/schedule.py` is the Day 9 spaced-repetition review schedule: accuracy-based 1/3/7/14-day intervals over Day 5 memory, ordered by due date with overdue topics first.
+- `studybuddy/plan.py` is the Day 10 timed study plan: it packs Day 9 due reviews (most overdue and weakest first) plus optional new topics into focus blocks with breaks, within a minute budget, deferring whatever does not fit.
+
+## Day 10: timed study plan
+
+Day 10 turns the Day 9 schedule into an actual session. `studybuddy/plan.py` takes the due reviews - most overdue and weakest first, with weak or long-overdue topics earning 10-20 minutes - adds any new topics at 25 minutes each, and packs them into focus blocks separated by 5-minute breaks without ever exceeding the time budget. Topics that do not fit are listed as deferred instead of silently dropped, and nothing due means an empty plan, not an error. Deterministic and standard-library only, so it runs and tests offline. Code: [studybuddy/plan.py](studybuddy/plan.py).
+
+```bash
+python -m studybuddy.plan --self-test
+python -m studybuddy.plan --demo
+python -m studybuddy.plan --demo --minutes 45 --new "embeddings"
+```
 
 ## Day 9: spaced-repetition review schedule
 
