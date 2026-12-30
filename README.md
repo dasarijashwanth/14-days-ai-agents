@@ -19,6 +19,7 @@ StudyBuddy topic: AI agents - an agent that helps me learn how AI agents work.
 | 8 | Dec 28, 2026 | StudyBuddy quiz grading + feedback loop (score -> memory) | Done | [studybuddy/quiz.py](studybuddy/quiz.py) |
 | 9 | Dec 29, 2026 | StudyBuddy spaced-repetition review schedule (accuracy -> due date) | Done | [studybuddy/schedule.py](studybuddy/schedule.py) |
 | 10 | Dec 30, 2026 | StudyBuddy timed study plan (due reviews -> focus blocks) | Done | [studybuddy/plan.py](studybuddy/plan.py) |
+| 11 | Dec 31, 2026 | StudyBuddy progress dashboard (memory + schedule + plan) | Done | [studybuddy/progress.py](studybuddy/progress.py) |
 
 ## Getting started
 
@@ -38,6 +39,18 @@ The `--self-test` and `--demo` commands below run offline and need no API key. F
 - `studybuddy/quiz.py` is the Day 8 quiz grading + feedback loop: deterministic offline grading with explanations and sources for misses, a score-based next step, and logging the result back into memory so weakest-first review updates.
 - `studybuddy/schedule.py` is the Day 9 spaced-repetition review schedule: accuracy-based 1/3/7/14-day intervals over Day 5 memory, ordered by due date with overdue topics first.
 - `studybuddy/plan.py` is the Day 10 timed study plan: it packs Day 9 due reviews (most overdue and weakest first) plus optional new topics into focus blocks with breaks, within a minute budget, deferring whatever does not fit.
+- `studybuddy/progress.py` is the Day 11 progress dashboard: one report over Day 5 memory, the Day 9 schedule and the Day 10 plan - totals, mastery bands, due/overdue reviews, weakest and strongest topics, and today's plan - with `--demo` / `--json` / `--self-test` for offline verification.
+
+## Day 11: progress dashboard
+
+Day 11 pulls the pieces together into one view. `studybuddy/progress.py` reads the Day 5 memory file and reports totals (topics, sessions, quiz attempts, overall accuracy), mastery bands (untested, weak below 60%, developing below 85%, strong from 85%), review pressure from the Day 9 schedule (due now, overdue, next due), the weakest and strongest topics, and today's Day 10 plan summary. It is a pure, offline view - no LLM call and no new state - and `--json` emits the same report for other tools. Code: [studybuddy/progress.py](studybuddy/progress.py).
+
+```bash
+python -m studybuddy.progress --self-test
+python -m studybuddy.progress --demo
+python -m studybuddy.progress --demo --json
+python -m studybuddy.progress --memory study_memory.json --minutes 45
+```
 
 ## Day 10: timed study plan
 
