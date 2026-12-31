@@ -33,13 +33,13 @@ from .plan import build_plan
 from .schedule import build_schedule
 
 # Accuracy thresholds for the mastery bands, in percent.
-WEAK_BELOW = 60.0
-STRONG_FROM = 85.0
+WEAK_BELOW = 0.60
+STRONG_FROM = 0.85
 
 
 def mastery_band(record: TopicRecord) -> str:
     """Classify one topic by quiz accuracy; untested topics stand apart."""
-    if record.questions == 0:
+    if record.accuracy is None:
         return "untested"
     if record.accuracy < WEAK_BELOW:
         return "weak"
@@ -51,11 +51,11 @@ def mastery_band(record: TopicRecord) -> str:
 def _topic_summary(record: TopicRecord) -> dict:
     return {
         "topic": record.topic,
-        "accuracy": round(record.accuracy, 1),
+        "accuracy": round(100.0 * record.accuracy, 1),
         "band": mastery_band(record),
         "sessions": record.sessions,
-        "questions": record.questions,
-        "correct": record.correct,
+        "questions": record.quiz_attempts,
+        "correct": record.quiz_correct,
         "last_studied": record.last_studied,
     }
 
@@ -69,29 +69,35 @@ def build_report(
     """Combine memory, schedule and plan into one progress report dict."""
     now = now or datetime.now()
     records = list(memory.topics.values())
-    tested = [r for r in records if r.questions > 0]
+    tested = [r for r in records if r.accuracy is not None]
 
-    questions = sum(r.questions for r in records)
-    correct = sum(r.correct for r in records)
+    questions = sum(r.quiz_attempts for r in records)
+    correct = sum(r.quiz_correct for r in records)
     bands = {"untested": 0, "weak": 0, "developing": 0, "strong": 0}
     for record in records:
         bands[mastery_band(record)] += 1
 
-    schedule = build_schedule(memory, now=now)
-    due = [item for item in schedule if item["due"]]
-    overdue = [item for item in due if item["days_until_due"] < 0]
-    upcoming = [item for item in schedule if not item["due"]]
+    schedule = build_schedule(records, today=now.date())
+    due = [item for item in schedule if item.status in ("due", "overdue")]
+    overdue = [item for item in due if item.status == "overdue"]
+    upcoming = [item for item in schedule if item.status == "upcoming"]
 
     weakest = sorted(tested, key=lambda r: (r.accuracy, r.topic))[:limit]
     strongest = sorted(tested, key=lambda r: (-r.accuracy, r.topic))[:limit]
 
-    plan = build_plan(memory, minutes=minutes, now=now)
+    plan = build_plan(schedule, minutes=minutes, on=now.date())
+    blocks, clock = [], 0
+    for block in plan.blocks:
+        blocks.append({"start": f"{clock} min", "end": f"{clock + block.minutes} min",
+                       "topic": block.topic, "kind": block.kind,
+                       "minutes": block.minutes})
+        clock += block.minutes
     return {
         "generated_on": now.date().isoformat(),
         "totals": {
             "topics": len(records),
             "sessions": sum(r.sessions for r in records),
-            "quiz_attempts": sum(r.quiz_attempts for r in records),
+            "quiz_attempts": questions,
             "questions": questions,
             "correct": correct,
             "accuracy": round(100.0 * correct / questions, 1) if questions else 0.0,
@@ -100,17 +106,21 @@ def build_report(
         "reviews": {
             "due_now": len(due),
             "overdue": len(overdue),
-            "due_topics": [item["topic"] for item in due],
-            "next_due": upcoming[0] if upcoming else None,
+            "due_topics": [item.topic for item in due],
+            "next_due": ({"topic": upcoming[0].topic,
+                          "due_date": upcoming[0].due_date,
+                          "days_until_due": (date.fromisoformat(upcoming[0].due_date)
+                                             - now.date()).days}
+                         if upcoming else None),
         },
         "weakest": [_topic_summary(r) for r in weakest],
         "strongest": [_topic_summary(r) for r in strongest],
         "plan": {
             "minutes": minutes,
-            "scheduled_minutes": plan["total_minutes"],
-            "unused_minutes": plan["unused_minutes"],
-            "blocks": plan["blocks"],
-            "deferred": plan["deferred"],
+            "scheduled_minutes": plan.total_minutes,
+            "unused_minutes": minutes - plan.total_minutes,
+            "blocks": blocks,
+            "deferred": plan.deferred,
         },
     }
 
@@ -176,13 +186,13 @@ def demo_memory(today: date | None = None) -> StudyMemory:
     memory.topics = {
         "python basics": TopicRecord(
             topic="python basics", sessions=3, last_studied=days_ago(9),
-            quiz_attempts=2, questions=10, correct=5),
+            quiz_attempts=10, quiz_correct=5),
         "agent tools": TopicRecord(
             topic="agent tools", sessions=2, last_studied=days_ago(1),
-            quiz_attempts=1, questions=10, correct=9),
+            quiz_attempts=10, quiz_correct=9),
         "rag": TopicRecord(
             topic="rag", sessions=1, last_studied=days_ago(2),
-            quiz_attempts=1, questions=10, correct=7),
+            quiz_attempts=10, quiz_correct=7),
         "embeddings": TopicRecord(
             topic="embeddings", sessions=1, last_studied=days_ago(0)),
     }

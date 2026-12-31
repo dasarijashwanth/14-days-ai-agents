@@ -49,10 +49,21 @@ class StudyPlan:
         return sum(b.minutes for b in self.blocks if b.kind != "break")
 
 
+def _weakness(item: ReviewItem) -> int:
+    """Weakness score from Day 9 accuracy: untested counts as weak."""
+    if item.accuracy is None:
+        return 2
+    if item.accuracy < 0.60:
+        return 3
+    if item.accuracy < 0.85:
+        return 1
+    return 0
+
+
 def _review_minutes(item: ReviewItem, on: date) -> int:
     """Weak, long-overdue topics earn more time (10-20 minutes)."""
-    overdue = max(0, (on - item.due_date).days)
-    return min(20, 10 + 2 * item.weakness + overdue)
+    overdue = max(0, (on - date.fromisoformat(item.due_date)).days)
+    return min(20, 10 + 2 * _weakness(item) + overdue)
 
 
 def build_plan(items, minutes=60, on=None, new_topics=None, break_minutes=5):
@@ -62,11 +73,11 @@ def build_plan(items, minutes=60, on=None, new_topics=None, break_minutes=5):
     on = on or date.today()
     plan = StudyPlan(on=on, budget_minutes=minutes)
     queue = []
-    for item in due_reviews(items, on=on):
-        overdue = (on - item.due_date).days
+    for item in due_reviews(items, today=on):
+        overdue = (on - date.fromisoformat(item.due_date)).days
         when = "due today" if overdue == 0 else f"{overdue}d overdue"
         queue.append(("review", item.topic, _review_minutes(item, on),
-                      f"{when}, weakness {item.weakness}"))
+                      f"{when}, weakness {_weakness(item)}"))
     for topic in new_topics or []:
         if topic.strip():
             queue.append(("new", topic.strip(), 25, "new topic"))
@@ -100,12 +111,15 @@ def format_plan(plan: StudyPlan) -> str:
 
 def demo(minutes: int, new_topics: list[str]) -> None:
     today = date.today()
+    def item(topic, due, accuracy):
+        return ReviewItem(topic=topic, accuracy=accuracy, interval_days=3,
+                          last_studied="", due_date=due.isoformat(),
+                          overdue_days=max(0, (today - due).days),
+                          status="overdue" if due < today else "due" if due == today else "upcoming")
     items = [
-        ReviewItem("photosynthesis", today, interval_days=4, weakness=1),
-        ReviewItem("the Krebs cycle",
-                   date.fromordinal(today.toordinal() - 3),
-                   interval_days=2, weakness=3),
-        ReviewItem("mitosis", date.fromordinal(today.toordinal() + 2)),
+        item("photosynthesis", today, 0.7),
+        item("the Krebs cycle", date.fromordinal(today.toordinal() - 3), 0.4),
+        item("mitosis", date.fromordinal(today.toordinal() + 2), 0.9),
     ]
     print(format_plan(build_plan(items, minutes, on=today,
                                  new_topics=new_topics)))
@@ -113,10 +127,15 @@ def demo(minutes: int, new_topics: list[str]) -> None:
 
 def self_test() -> None:
     on = date(2026, 12, 30)
+    def item(topic, due, accuracy):
+        return ReviewItem(topic=topic, accuracy=accuracy, interval_days=3,
+                          last_studied="", due_date=due.isoformat(),
+                          overdue_days=max(0, (on - due).days),
+                          status="overdue" if due < on else "due" if due == on else "upcoming")
     items = [
-        ReviewItem("weak+overdue", date(2026, 12, 27), weakness=3),
-        ReviewItem("due today", on, weakness=0),
-        ReviewItem("not due", date(2027, 1, 2), weakness=5),
+        item("weak+overdue", date(2026, 12, 27), 0.4),
+        item("due today", on, 0.9),
+        item("not due", date(2027, 1, 2), 0.3),
     ]
     plan = build_plan(items, minutes=60, on=on, new_topics=["embeddings"])
     assert plan.total_minutes <= 60
