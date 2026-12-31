@@ -20,6 +20,7 @@ StudyBuddy topic: AI agents - an agent that helps me learn how AI agents work.
 | 9 | Dec 29, 2026 | StudyBuddy spaced-repetition review schedule (accuracy -> due date) | Done | [studybuddy/schedule.py](studybuddy/schedule.py) |
 | 10 | Dec 30, 2026 | StudyBuddy timed study plan (due reviews -> focus blocks) | Done | [studybuddy/plan.py](studybuddy/plan.py) |
 | 11 | Dec 31, 2026 | StudyBuddy progress dashboard (memory + schedule + plan) | Done | [studybuddy/progress.py](studybuddy/progress.py) |
+| 12 | Jan 1, 2027 | StudyBuddy shareable report export (Markdown/JSON + next actions) | Done | [studybuddy/export.py](studybuddy/export.py) 
 
 ## Getting started
 
@@ -40,6 +41,18 @@ The `--self-test` and `--demo` commands below run offline and need no API key. F
 - `studybuddy/schedule.py` is the Day 9 spaced-repetition review schedule: accuracy-based 1/3/7/14-day intervals over Day 5 memory, ordered by due date with overdue topics first.
 - `studybuddy/plan.py` is the Day 10 timed study plan: it packs Day 9 due reviews (most overdue and weakest first) plus optional new topics into focus blocks with breaks, within a minute budget, deferring whatever does not fit.
 - `studybuddy/progress.py` is the Day 11 progress dashboard: one report over Day 5 memory, the Day 9 schedule and the Day 10 plan - totals, mastery bands, due/overdue reviews, weakest and strongest topics, and today's plan - with `--demo` / `--json` / `--self-test` for offline verification.
+- `studybuddy/export.py` is the Day 12 shareable report export: it renders the Day 11 progress report as a Markdown weekly report (or JSON) with a one-line headline and derived next actions, and Day 12 also fixed plan.py/progress.py to the real Day 5/9 APIs so schedule, plan, progress and export run end to end, verified by every module self-test passing offline.
+
+## Day 12: shareable report export
+
+Day 12 makes the Day 11 dashboard shareable. `studybuddy/export.py` renders the progress report as a Markdown weekly report that reads well on GitHub and in notes apps, or as JSON for other tools, adding a one-line headline and derived next actions (overdue reviews first, then weak topics, untested topics and today's plan) so the export ends with what to do, not just numbers. It is a pure offline view over Day 11, no API key and no new state. Day 12 also fixed a real integration break found by actually running the code: plan.py and progress.py had been written against imagined Day 5/9 APIs and crashed on import-time fields, so both now use the real accuracy fraction, quiz_attempts/quiz_correct fields and schedule ReviewItem, and every module self-test (memory, schedule, plan, quiz, session, notes, agent, progress, export) passes offline. Code: [studybuddy/export.py](studybuddy/export.py).
+
+```bash
+python -m studybuddy.export --self-test
+python -m studybuddy.export --demo
+python -m studybuddy.export --demo --out weekly-report.md
+python -m studybuddy.export --memory study_memory.json --json
+```
 
 ## Day 11: progress dashboard
 
