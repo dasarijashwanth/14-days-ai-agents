@@ -20,7 +20,8 @@ StudyBuddy topic: AI agents - an agent that helps me learn how AI agents work.
 | 9 | Dec 29, 2026 | StudyBuddy spaced-repetition review schedule (accuracy -> due date) | Done | [studybuddy/schedule.py](studybuddy/schedule.py) |
 | 10 | Dec 30, 2026 | StudyBuddy timed study plan (due reviews -> focus blocks) | Done | [studybuddy/plan.py](studybuddy/plan.py) |
 | 11 | Dec 31, 2026 | StudyBuddy progress dashboard (memory + schedule + plan) | Done | [studybuddy/progress.py](studybuddy/progress.py) |
-| 12 | Jan 1, 2027 | StudyBuddy shareable report export (Markdown/JSON + next actions) | Done | [studybuddy/export.py](studybuddy/export.py) 
+| 12 | Dec 31, 2026 | StudyBuddy shareable report export (Markdown/JSON + next actions) | Done | [studybuddy/export.py](studybuddy/export.py) 
+| 13 | Jan 1, 2027 | StudyBuddy calendar reminders (iCalendar export of due reviews) | Done | [studybuddy/reminders.py](studybuddy/reminders.py) |
 
 ## Getting started
 
@@ -42,6 +43,17 @@ The `--self-test` and `--demo` commands below run offline and need no API key. F
 - `studybuddy/plan.py` is the Day 10 timed study plan: it packs Day 9 due reviews (most overdue and weakest first) plus optional new topics into focus blocks with breaks, within a minute budget, deferring whatever does not fit.
 - `studybuddy/progress.py` is the Day 11 progress dashboard: one report over Day 5 memory, the Day 9 schedule and the Day 10 plan - totals, mastery bands, due/overdue reviews, weakest and strongest topics, and today's plan - with `--demo` / `--json` / `--self-test` for offline verification.
 - `studybuddy/export.py` is the Day 12 shareable report export: it renders the Day 11 progress report as a Markdown weekly report (or JSON) with a one-line headline and derived next actions, and Day 12 also fixed plan.py/progress.py to the real Day 5/9 APIs so schedule, plan, progress and export run end to end, verified by every module self-test passing offline.
+- `studybuddy/reminders.py` is the Day 13 calendar reminders: it turns the Day 9 schedule into an importable iCalendar (.ics) file of all-day review events, overdue reviews landing today, stable UIDs so re-import updates instead of duplicating, with a `--days` window and `--demo` / `--self-test` for offline verification.
+
+## Day 13: calendar reminders
+
+Day 13 makes due reviews impossible to miss. `studybuddy/reminders.py` turns the Day 9 spaced-repetition schedule into a standard iCalendar (.ics) file that Google Calendar, Outlook and Apple Calendar can import: one all-day event per topic on its due date, overdue reviews landing today instead of in the past, and stable UIDs derived from topic and due date so re-importing an updated file updates events instead of duplicating them. A `--days` window limits the export to reviews due soon. It is a pure offline view over Day 5 memory and the Day 9 schedule, no API key and no new state, and its self-test passes alongside every earlier module. Code: [studybuddy/reminders.py](studybuddy/reminders.py).
+
+```bash
+python -m studybuddy.reminders --self-test
+python -m studybuddy.reminders --demo --out reviews.ics
+python -m studybuddy.reminders --memory study_memory.json --days 14 --out reviews.ics
+```
 
 ## Day 12: shareable report export
 
