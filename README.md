@@ -22,6 +22,7 @@ StudyBuddy topic: AI agents - an agent that helps me learn how AI agents work.
 | 11 | Dec 31, 2026 | StudyBuddy progress dashboard (memory + schedule + plan) | Done | [studybuddy/progress.py](studybuddy/progress.py) |
 | 12 | Dec 31, 2026 | StudyBuddy shareable report export (Markdown/JSON + next actions) | Done | [studybuddy/export.py](studybuddy/export.py) 
 | 13 | Jan 1, 2027 | StudyBuddy calendar reminders (iCalendar export of due reviews) | Done | [studybuddy/reminders.py](studybuddy/reminders.py) |
+| 14 | Jan 2, 2027 | StudyBuddy finale capstone report (export + upcoming reviews + next actions) | Done | [studybuddy/finale.py](studybuddy/finale.py) |
 
 ## Getting started
 
@@ -44,6 +45,18 @@ The `--self-test` and `--demo` commands below run offline and need no API key. F
 - `studybuddy/progress.py` is the Day 11 progress dashboard: one report over Day 5 memory, the Day 9 schedule and the Day 10 plan - totals, mastery bands, due/overdue reviews, weakest and strongest topics, and today's plan - with `--demo` / `--json` / `--self-test` for offline verification.
 - `studybuddy/export.py` is the Day 12 shareable report export: it renders the Day 11 progress report as a Markdown weekly report (or JSON) with a one-line headline and derived next actions, and Day 12 also fixed plan.py/progress.py to the real Day 5/9 APIs so schedule, plan, progress and export run end to end, verified by every module self-test passing offline.
 - `studybuddy/reminders.py` is the Day 13 calendar reminders: it turns the Day 9 schedule into an importable iCalendar (.ics) file of all-day review events, overdue reviews landing today, stable UIDs so re-import updates instead of duplicating, with a `--days` window and `--demo` / `--self-test` for offline verification.
+- `studybuddy/finale.py` is the Day 14 finale capstone report: one command that combines the Day 12 Markdown export, the reviews coming due in the next 14 days (Day 13 data in plain text) and the next actions into a single document, with `--days`, `--out` and `--self-test` for offline verification.
+
+## Day 14: finale capstone report
+
+Day 14 closes the series by tying the reporting pieces together behind one command. `studybuddy/finale.py` renders the Day 12 shareable export, lists the reviews coming due in the next 14 days from the Day 13 reminder data (overdue first, never dated in the past), and ends with the concrete next actions, so one run gives the full picture: where I stand, what is coming due, and what to do next. Like every reporting module since Day 9 it is a pure offline view over the Day 5 memory file, no API key and no new state, and its self-test passes alongside every earlier module. Code: [studybuddy/finale.py](studybuddy/finale.py).
+
+```bash
+python -m studybuddy.finale --self-test
+python -m studybuddy.finale --demo
+python -m studybuddy.finale --demo --out finale.md
+python -m studybuddy.finale --memory study_memory.json --days 7
+```
 
 ## Day 13: calendar reminders
 
